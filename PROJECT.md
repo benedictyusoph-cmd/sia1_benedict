@@ -1,6 +1,6 @@
 # KontrataLumina: Contract Expiry Tracker
 
-**Developer:** Benedict Gamba (BSIT-3A) · **Users:** Procurement officer, Department head
+**Developer:** Benedict Gamba (BSIT-3A) · **Users:** Procurement officer, Department head  
 **Final pull request deadline:** Friday, December 4
 
 ---
@@ -23,7 +23,7 @@ To develop a tracker that warns before any service contract expires.
 - Key feature: contracts expiring within 30 days listed first, and the renewal history per contract
 - Search or filter on the main list, with pagination once records pass 20
 
-**Main CRUD resources (minimum):** Suppliers, Contracts, Renewals
+**Main CRUD resources (minimum):** Suppliers, Contracts, Renewals  
 **Key feature beyond CRUD:** Contracts expiring within 30 days listed first, and the renewal history per contract
 
 ## Who can do what
