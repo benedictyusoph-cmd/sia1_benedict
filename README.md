@@ -1,74 +1,3 @@
-# Activity #2: Your First Push to dev
-
-**Deadline:** Wednesday, November 11, 11:59 PM · **Individual** · **20 points**
-
-## Why GitHub
-
-You already know why I asked for your GitHub username: so we can work together like a real software team.
-From now on, you push all your work and progress to this **private repository**. I'm the **Project Manager**,
-you're the **Developer**. I created the repo; you work in it.
-
-Each of you has your **own assigned system**, explained in **PROJECT.md**. Everyone builds with the same tools:
-
-- **React (Vite)** for the frontend: the pages people see and click
-- **PHP API** for the backend: the logic and the rules
-- **MySQL through XAMPP** for the database: where your data is saved
-
-Same tools, different system for each of you.
-
-## What you'll do
-
-Copy this repository to your laptop, create **README.md** with your system's requirements, and send it back to
-GitHub on the `dev` branch. This is the loop you'll repeat until your system is done:
-**clone once, then edit → commit → push to `dev`**.
-
-You need **Git**, **VS Code** and **XAMPP** on your laptop, and my invitation to this repo **accepted**.
-
-## Steps
-
-### 1. Tell Git who you are (first time only)
-
-In VS Code: **Terminal → New Terminal**, then run with your own details:
-
-```
-git config --global user.name "Juan Dela Cruz"
-git config --global user.email "the-email-of-your-github-account@example.com"
-```
-
-Use the **same email as your GitHub account**, so your commits show under your username.
-
-### 2. Clone this repository and switch to dev
-
-Clone it into XAMPP's **htdocs** folder, so you can keep working on it there for your project.
-Go to htdocs first, then run (use your own repository name, shown at the top of this page):
-
-```
-cd C:\xampp\htdocs
-git clone https://github.com/mit-adrian/it304-3a-delacruz-juan.git
-cd it304-3a-delacruz-juan
-git checkout dev
-git pull
-```
-
-On a Mac, the first line is `cd /Applications/XAMPP/xamppfiles/htdocs` instead.
-When Git asks you to sign in, use **your** GitHub account, the one I invited.
-
-### 3. Open it and read PROJECT.md
-
-```
-code .
-```
-
-Read **PROJECT.md** fully: the problem, the modules, the rules and how you'll be graded.
-
-### 4. Create README.md
-
-In VS Code, create a new file named exactly **README.md** in the top folder of the repository, next to PROJECT.md
-(not inside `api` or `frontend`). On `dev` there is no README.md yet: you're making it.
-If you already see a README.md, you're still on the `main` branch: run `git checkout dev` first.
-Paste this and fill in every part **in your own words**:
-
-```
 ## My system: KontrataLumina: Contract Expiry Tracker
 
 **Developer:** Benedict Gamba (BSIT-3A)
@@ -97,62 +26,50 @@ The municipality's procurement office handles contracts for internet, security g
 The contracts list is sorted in PHP so that contracts expiring within the next 30 days come first (with a computed `days_left`), and each contract shows its renewal history. This has to be done in PHP because the API decides which rows a user may see and in what order. If it were only in React, anyone could call the endpoint directly and skip the department filter or the role check.
 
 ### Rules (who can do what)
-- Every PHP endpoint checks the logged-in user's role on the server; React only hides buttons, it is never the protection.
-- Only the procurement officer can create, update or delete suppliers, contracts and renewals; any write attempt by a department head returns 403.
-- A department head's contract queries are always filtered by `department_id` from their session, never from a value sent by the browser.
-- A renewal's `new_end_date` must be later than the contract's current `end_date`; PHP rejects it otherwise and updates the contract's `end_date` when it is accepted.
-- A contract's `end_date` cannot be earlier than its `start_date`.
-- A supplier that still has contracts cannot be deleted.
-- Passwords are stored hashed (`password_hash`), and all SQL uses prepared statements with `?` placeholders.
+1. Every PHP endpoint checks the logged-in user's role on the server; React only hides buttons, it is never the protection.
+2. Only the procurement officer can create, update or delete suppliers, contracts and renewals; any write attempt by a department head returns 403.
+3. A department head's contract queries are always filtered by `department_id` from their session, never from a value sent by the browser.
+4. A renewal's `new_end_date` must be later than the contract's current `end_date`; PHP rejects it otherwise and updates the contract's `end_date` when it is accepted.
+5. A contract's `end_date` cannot be earlier than its `start_date`.
+6. A supplier that still has contracts cannot be deleted.
+7. Passwords are stored hashed (`password_hash`), and all SQL uses prepared statements with `?` placeholders.
 
-Save it (**Ctrl+S**, or **Cmd+S** on a Mac).
+---
 
-### 5. Commit and push to dev
+## Backend (Activities #3 and #4)
 
-```
-git add README.md
-git commit -m "Activity 2: system requirements"
-git push
-```
-
-The last line should end with `dev -> dev`.
-
-### 6. Check it on GitHub
-
-Open this repository on github.com, click the branch menu (it says **main**) and choose **dev**.
-You should see your README, and your commit with **your** username. If it's on `dev`, you're done.
-
-## Rules
-
-- **Clone it.** Editing on the GitHub website doesn't count.
-- **Push to `dev` only.** `main` is protected; GitHub will refuse it.
-- **Use your own GitHub account.** I check whose username is on the commit.
-- **Don't delete or rename** PROJECT.md or this file.
-- **Your own words.** Copying PROJECT.md word for word, or a classmate's README, gets no credit for that part.
-
-## How it's graded (20 points)
-
-| Criterion | Points |
+| File | What it is |
 | --- | --- |
-| README.md committed on `dev`, from your own account, by Nov 11, 11:59 PM | 6 |
-| Problem in your own words | 3 |
-| Roles: at least 2, each with what they can do | 3 |
-| Resources: at least 3, each with its fields | 4 |
-| Key feature, and why it's checked in PHP | 2 |
-| Rules: at least 3 "who can do what" | 2 |
+| `database.sql` | Activity #3: tables, foreign keys, ENUMs and sample data (safe to import twice) |
+| `api/_db.php`, `api/_auth.php`, `api/_rules.php` | Activity #4 helpers (start with `_`, blocked from direct access by `.htaccess`) |
+| `api/auth.php` | Login (POST), who am I (GET), logout (DELETE) |
+| `api/suppliers.php`, `api/contracts.php`, `api/renewals.php` | One file per resource, `switch` on GET / POST / PUT / DELETE |
+| `api/departments.php` | Read-only list of departments |
+| `api/health.php` | Checks that PHP can reach the database |
+| `docs/API-TESTING.md` | Every endpoint, every rule, and the pass/fail request for each |
+| `docs/KontrataLumina.postman_collection.json` | Import into Postman: runs all the pass/fail tests |
 
-## If something goes wrong
+### Run it on your laptop (XAMPP)
+1. Start **Apache** and **MySQL** in XAMPP. Keep this folder inside `C:\xampp\htdocs\`.
+2. In phpMyAdmin create your own database (example: `kontratalumina`) and **import `database.sql`**.
+3. Copy `api/config.local.example.php` to `api/config.local.php` and put your database name in it (this file is git-ignored).
+4. Open `http://localhost/<your-folder>/api/health.php` and check that it shows `"db": "ok"`.
+5. In Postman, import the collection from `docs/` and set the `baseUrl` variable to `http://localhost/<your-folder>/api`.
 
-| You see | Do this |
-| --- | --- |
-| `Repository not found` or `403` when cloning | Accept the invitation first. If you did, Git is signed in to another GitHub account: sign out (Windows: Credential Manager → remove github.com) and clone again. |
-| `Cannot find path 'C:\xampp\htdocs'` | XAMPP isn't installed, or it's in another folder. Install XAMPP, or `cd` to the htdocs folder where your XAMPP is. |
-| `error: pathspec 'dev' did not match` | Run `git fetch`, then `git checkout dev` again. |
-| `Author identity unknown` | Do step 1, then commit again. |
-| `nothing to commit` | README.md isn't saved, or it's in the wrong folder. Save it next to PROJECT.md, then `git add` and commit again. |
-| A README.md is already there before you create one | You're on `main`. Run `git checkout dev`; it disappears, then create yours. |
-| `rejected ... main` or `protected branch` | You're on `main`. Run `git checkout dev`, then push. |
-| `rejected ... fetch first` | Run `git pull`, then `git push` again. |
-| Your commit shows a name with no profile picture | Your Git email isn't your GitHub email. Fix step 1; your next commit will show correctly. |
+Contract dates in the sample data are relative to the day you import, so **import `database.sql` again on the day you test**.
 
-Still stuck? Send me a screenshot of the full terminal message, not just the last line.
+### Demo logins (sample data only)
+| Role | Email | Password |
+| --- | --- | --- |
+| Procurement officer | `officer@kontratalumina.test` | `officer@123` |
+| Department head, Office of the Mayor | `head.mayor@kontratalumina.test` | `head@123` |
+| Department head, General Services Office | `head.gso@kontratalumina.test` | `head@123` |
+| Department head, Municipal Health Office | `head.mho@kontratalumina.test` | `head@123` |
+| Department head, Public Safety Office | `head.pso@kontratalumina.test` | `head@123` |
+
+### Extra checks the API makes (beyond the 7 rules)
+- Missing or invalid fields return **422** with a `fields` object that says what is wrong.
+- A terminated contract cannot be renewed (409).
+- `previous_end_date` of a renewal is copied from the contract by the server; the client cannot send it.
+- Only the **latest** renewal of a contract can be deleted or have its `new_end_date` changed (409 otherwise), so the renewal history always adds up.
+- A department head asking for another department's contract gets **404**, so the API does not reveal that it exists.
