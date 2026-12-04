@@ -1,84 +1,73 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
-
-// Example feature: Notes (Create, Read, Update, Delete).
-// Replace this with your own system, but keep the pattern:
-// React component -> api.js -> /api/<file>.php -> MySQL
+import Login from './pages/Login.jsx'
+import Contracts from './pages/Contracts.jsx'
+import Suppliers from './pages/Suppliers.jsx'
+import Renewals from './pages/Renewals.jsx'
 
 const isStaging = window.location.hostname.includes('-dev.')
 
+// What each role may open. React only hides things; every PHP endpoint checks the role again.
+const PAGES = {
+  procurement_officer: [
+    { id: 'contracts', label: 'Contracts' },
+    { id: 'suppliers', label: 'Suppliers' },
+    { id: 'renewals', label: 'Renewals' },
+  ],
+  department_head: [{ id: 'contracts', label: 'Contracts' }],
+}
+const ROLE_LABEL = { procurement_officer: 'Procurement officer', department_head: 'Department head' }
+
 export default function App() {
-  const [notes, setNotes] = useState([])
-  const [title, setTitle] = useState('')
-  const [editing, setEditing] = useState(null)   // { id, title }
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState(undefined)   // undefined = still checking the session, null = logged out
+  const [view, setView] = useState('contracts')
 
-  async function load() {
-    try {
-      setError('')
-      setNotes(await api.get('notes.php'))
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-  useEffect(() => { load() }, [])
+  // Is there already a PHP session?
+  useEffect(() => {
+    api.get('auth.php').then((r) => setUser(r.user)).catch(() => setUser(null))
+  }, [])
 
-  async function add(e) {
-    e.preventDefault()
-    if (!title.trim()) return
-    try { await api.post('notes.php', { title }); setTitle(''); load() }
-    catch (e) { setError(e.message) }
+  // api.js fires this when any call comes back 401 (session ended)
+  useEffect(() => {
+    const onLost = () => setUser(null)
+    window.addEventListener('auth-lost', onLost)
+    return () => window.removeEventListener('auth-lost', onLost)
+  }, [])
+
+  async function logout() {
+    try { await api.del('auth.php') } catch { /* the session is gone either way */ }
+    setUser(null)
+    setView('contracts')
   }
-  async function save(e) {
-    e.preventDefault()
-    try { await api.put(`notes.php?id=${editing.id}`, { title: editing.title }); setEditing(null); load() }
-    catch (e) { setError(e.message) }
-  }
-  async function remove(id) {
-    if (!confirm('Delete this note?')) return
-    try { await api.del(`notes.php?id=${id}`); load() }
-    catch (e) { setError(e.message) }
-  }
+
+  const banner = isStaging && <div className="staging">STAGING: this is your dev branch, not the released version</div>
+
+  if (user === undefined) return <main className="wrap">{banner}<p className="muted">Loading…</p></main>
+  if (user === null) return <>{banner}<Login onLoggedIn={(u) => { setUser(u); setView('contracts') }} /></>
+
+  const pages = PAGES[user.role] ?? PAGES.department_head
+  const current = pages.some((p) => p.id === view) ? view : 'contracts'
 
   return (
-    <main className="wrap">
-      {isStaging && <div className="staging">STAGING: this is your dev branch, not the released version</div>}
-      <h1>IT304 Project Template</h1>
-      <p className="muted">React frontend → PHP API → MySQL. Replace this page with your own system.</p>
-
-      <form onSubmit={add} className="row">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New note…" maxLength={200} />
-        <button>Add</button>
-      </form>
-
-      {error && <p className="error">⚠ {error}</p>}
-      {loading ? <p className="muted">Loading…</p> : (
-        <ul className="list">
-          {notes.map((n) => (
-            <li key={n.id}>
-              {editing?.id === n.id ? (
-                <form onSubmit={save} className="row">
-                  <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} autoFocus />
-                  <button>Save</button>
-                  <button type="button" className="ghost" onClick={() => setEditing(null)}>Cancel</button>
-                </form>
-              ) : (
-                <>
-                  <span>{n.title}</span>
-                  <span className="actions">
-                    <button className="ghost" onClick={() => setEditing({ id: n.id, title: n.title })}>Edit</button>
-                    <button className="ghost danger" onClick={() => remove(n.id)}>Delete</button>
-                  </span>
-                </>
-              )}
-            </li>
+    <>
+      {banner}
+      <header className="topbar">
+        <div className="brand">KontrataLumina</div>
+        <nav>
+          {pages.map((p) => (
+            <button key={p.id} className={`tab${current === p.id ? ' active' : ''}`} onClick={() => setView(p.id)}>{p.label}</button>
           ))}
-          {notes.length === 0 && <li className="muted">No notes yet.</li>}
-        </ul>
-      )}
-    </main>
+        </nav>
+        <div className="who">
+          <span><strong>{user.name}</strong><br /><span className="muted small">{ROLE_LABEL[user.role]}</span></span>
+          <button className="ghost" onClick={logout}>Log out</button>
+        </div>
+      </header>
+      <main className="wrap">
+        {current === 'contracts' && <Contracts user={user} />}
+        {current === 'suppliers' && <Suppliers />}
+        {current === 'renewals' && <Renewals />}
+      </main>
+    </>
   )
 }

@@ -46,15 +46,17 @@ The contracts list is sorted in PHP so that contracts expiring within the next 3
 | `api/suppliers.php`, `api/contracts.php`, `api/renewals.php` | One file per resource, `switch` on GET / POST / PUT / DELETE |
 | `api/departments.php` | Read-only list of departments |
 | `api/health.php` | Checks that PHP can reach the database |
-| `docs/API-TESTING.md` | Every endpoint, every rule, and the pass/fail request for each |
-| `docs/KontrataLumina.postman_collection.json` | Import into Postman: runs all the pass/fail tests |
+| `docs/API-TESTING.md` | Every endpoint, every rule, and the pass/fail request to try in Postman |
+| `frontend/` | React (Vite) app: login, contracts (expiring first, search, filters, paging), suppliers, renewals |
 
 ### Run it on your laptop (XAMPP)
 1. Start **Apache** and **MySQL** in XAMPP. Keep this folder inside `C:\xampp\htdocs\`.
 2. In phpMyAdmin create your own database (example: `kontratalumina`) and **import `database.sql`**.
 3. Copy `api/config.local.example.php` to `api/config.local.php` and put your database name in it (this file is git-ignored).
 4. Open `http://localhost/<your-folder>/api/health.php` and check that it shows `"db": "ok"`.
-5. In Postman, import the collection from `docs/` and set the `baseUrl` variable to `http://localhost/<your-folder>/api`.
+5. To test the API by hand, follow `docs/API-TESTING.md` in Postman (use `http://localhost/<your-folder>/api` as the base URL and keep cookies on).
+6. To run the website: `cd frontend`, `npm install`, `npm run dev`, then open the address Vite prints. Vite forwards `/api` to XAMPP, so the React code only uses relative paths.
+7. Before a pull request: `npm run build` inside `frontend/` and commit `frontend/dist` (the server publishes the built app).
 
 Contract dates in the sample data are relative to the day you import, so **import `database.sql` again on the day you test**.
 
