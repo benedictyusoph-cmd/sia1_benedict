@@ -1,0 +1,31 @@
+ENDPOINT                      METHOD  PARAMS / BODY                                      WHO CAN CALL   NOTES / STATUS CODES
+----------------------------  ------  -------------------------------------------------  -------------  ------------------------------------------------------------
+/api/health.php               GET     -                                                  anyone         Returns api, db ("ok"/"error"), php version, time
+
+/api/auth.php                 POST    {email, password}                                  anyone         Log in. 200 user | 401 wrong login | 422 missing fields
+/api/auth.php                 GET     -                                                  logged in      Who am I. 401 if not logged in
+/api/auth.php                 DELETE  -                                                  anyone         Log out
+
+/api/departments.php          GET     -                                                  logged in      Officer: all departments. Head: only own department
+
+/api/suppliers.php            GET     ?q= ?service_type= ?page= ?per_page=               officer only   List with search, filter, paging. Heads get 403
+/api/suppliers.php            GET     ?id=                                               officer only   One supplier. 404 if missing
+/api/suppliers.php            POST    {name, service_type, contact_person,               officer only   Create. 201 | 422 validation
+                                       contact_number, email}
+/api/suppliers.php            PUT     ?id= + any of the fields above                     officer only   Partial update. 404 | 422
+/api/suppliers.php            DELETE  ?id=                                               officer only   409 if the supplier still has contracts
+
+/api/contracts.php            GET     ?q= ?status= ?supplier_id= ?department_id=         officer, head  List, expiring-within-30-days first. Head sees only own
+                                       ?expiring=1 ?page= ?per_page=                                     department (department_id filter is officer-only)
+/api/contracts.php            GET     ?id=                                               officer, head  One contract with renewal history. 404 if not in head's dept
+/api/contracts.php            POST    {supplier_id, department_id, title, start_date,    officer only   Create. 201 | 422 (end_date can't be before start_date)
+                                       end_date, amount, status}
+/api/contracts.php            PUT     ?id= + any of the fields above                     officer only   Partial update. 404 | 422
+/api/contracts.php            DELETE  ?id=                                               officer only   Also deletes its renewals (cascade)
+
+/api/renewals.php             GET     ?contract_id= ?page= ?per_page=                    officer, head  List, newest first. Head sees only own department's
+/api/renewals.php             GET     ?id=                                               officer, head  One renewal. 404 if not visible
+/api/renewals.php             POST    {contract_id, new_end_date, amount,                officer only   Renew a contract. new_end_date must be later than current
+                                       renewed_on?, remarks?}                                            end_date (422). 409 if terminated. Moves contract end_date
+/api/renewals.php             PUT     ?id= {renewed_on, new_end_date, amount, remarks}   officer only   Correct a renewal. Changing new_end_date only on the latest (409)
+/api/renewals.php             DELETE  ?id=                                               officer only   Only the latest renewal (409). Rolls contract end_date back
