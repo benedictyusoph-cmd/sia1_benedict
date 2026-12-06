@@ -1,5 +1,6 @@
-# never serve local config or hidden files
-<FilesMatch "^(config\.local.*\.php|\..*)$">
+# Never serve helper files (_db.php, _auth.php, _rules.php), local config or hidden files.
+# Only the endpoint files (auth.php, contracts.php, ...) are meant to be called from outside.
+<FilesMatch "^(_.*\.php|config\.local.*\.php|\..*)$">
     Require all denied
 </FilesMatch>
 Options -Indexes

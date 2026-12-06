@@ -206,9 +206,12 @@ const CONTRACT_FROM = ' FROM contracts c
     JOIN suppliers s ON s.id = c.supplier_id
     JOIN departments d ON d.id = c.department_id';
 
-// Contracts that ran past their end_date become 'expired' (terminated ones stay terminated).
+// Keep status in step with end_date (terminated ones stay terminated):
+//   active  + end_date in the past   -> expired
+//   expired + end_date today/future  -> active again (for example after the officer corrects the end date)
 function sync_expired_contracts(): void {
     run("UPDATE contracts SET status = 'expired' WHERE status = 'active' AND end_date < ?", [today()]);
+    run("UPDATE contracts SET status = 'active' WHERE status = 'expired' AND end_date >= ?", [today()]);
 }
 
 function format_contract(array $r): array {
